@@ -599,6 +599,1473 @@ describe('Julia grammar', function () {
             },
         ])
     })
+    it("tokenizes begin/end indexing in parentheses", function () {
+        const tokens = tokenize(grammar, "ary[(begin + 1):(end - 1)]")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "+",
+                scopes: ["meta.array.julia", "keyword.operator.arithmetic.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: ":",
+                scopes: ["meta.array.julia", "keyword.operator.range.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+        ])
+    })
+    it("tokenizes begin/end indexing in call arguments", function () {
+        const tokens = tokenize(grammar, "ary[min(end, 3)]")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "min",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+        ])
+    })
+    it("tokenizes a block inside index parentheses", function () {
+        const tokens = tokenize(grammar, "exs = [(:(struct Foo end), 1)]")
+        compareTokens(tokens, [
+            {
+                value: "exs ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: ":",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "struct",
+                scopes: ["meta.array.julia", "keyword.other.julia"]
+            },
+            {
+                value: " Foo ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+        ])
+    })
+    it("tokenizes an if block inside index parentheses", function () {
+        const tokens = tokenize(grammar, "ary[(if c; 1 else 2 end)]")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "if",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " c",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "else",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "2",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+        ])
+    })
+    it("tokenizes a begin block inside index call arguments", function () {
+        const tokens = tokenize(grammar, "xs = [fetch(@spawn begin\n    f(x)\nend)]")
+        compareTokens(tokens, [
+            {
+                value: "xs ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "fetch",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "@spawn",
+                scopes: ["meta.array.julia", "support.function.macro.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: "    ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "f",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "x",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+        ])
+    })
+    it("tokenizes a let block inside brackets", function () {
+        const tokens = tokenize(grammar, "Float64[let; rand(); end]")
+        compareTokens(tokens, [
+            {
+                value: "Float64",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "let",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "rand",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+        ])
+    })
+    it("tokenizes an if block in a comprehension", function () {
+        const tokens = tokenize(grammar, "Any[if c; 1 else 2 end for i in v]")
+        compareTokens(tokens, [
+            {
+                value: "Any",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "if",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " c",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "else",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "2",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "for",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+        ])
+    })
+    it("tokenizes a generator inside index parentheses", function () {
+        const tokens = tokenize(grammar, "ary[(i for i in v)]")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "i ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "for",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " i ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "in",
+                scopes: ["meta.array.julia", "keyword.operator.relation.in.julia"]
+            },
+            {
+                value: " v",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes a one-line begin block inside call arguments in brackets", function () {
+        const tokens = tokenize(grammar, "xs = [fetch(@async begin f(x) end)]")
+        compareTokens(tokens, [
+            {
+                value: "xs ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "fetch",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "@async",
+                scopes: ["meta.array.julia", "support.function.macro.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "f",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "x",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes begin indexing at the end of a line", function () {
+        const tokens = tokenize(grammar, "ary[\n    f(i),\n    begin\n]\nx = 1")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "    ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "f",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "i",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: ",",
+                scopes: ["meta.array.julia", "punctuation.separator.comma.julia"]
+            },
+            {
+                value: "    ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "x ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: []
+            },
+            {
+                value: "1",
+                scopes: ["constant.numeric.julia"]
+            },
+        ])
+    })
+    it("tokenizes begin indexing before a line break in parentheses", function () {
+        const tokens = tokenize(grammar, "ary[(begin\n):end]")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: ":",
+                scopes: ["meta.array.julia", "keyword.operator.range.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes an if block as an operand inside index parentheses", function () {
+        const tokens = tokenize(grammar, "ary[(i + if c; 1 else 0 end)]")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "i ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "+",
+                scopes: ["meta.array.julia", "keyword.operator.arithmetic.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "if",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " c",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "else",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "0",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes a for block as an operand inside index parentheses", function () {
+        const tokens = tokenize(grammar, "ary[(i + for j in v; end)]")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "i ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "+",
+                scopes: ["meta.array.julia", "keyword.operator.arithmetic.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "for",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " j ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "in",
+                scopes: ["meta.array.julia", "keyword.operator.relation.in.julia"]
+            },
+            {
+                value: " v",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes code after a comprehension with a filter", function () {
+        const tokens = tokenize(grammar, "[f(i) for i in v if p(i)]\nx = 1")
+        compareTokens(tokens, [
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "f",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "i",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "for",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " i ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "in",
+                scopes: ["meta.array.julia", "keyword.operator.relation.in.julia"]
+            },
+            {
+                value: " v ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "if",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "p",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "i",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "x ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: []
+            },
+            {
+                value: "1",
+                scopes: ["constant.numeric.julia"]
+            },
+        ])
+    })
+    it("tokenizes a begin block inside a block in index parentheses", function () {
+        const tokens = tokenize(grammar, "ary[(let; begin; 1; end; end)]")
+        compareTokens(tokens, [
+            {
+                value: "ary",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "let",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes a for block after a range colon inside a block in index parentheses", function () {
+        const tokens = tokenize(grammar, "A[(let; 1:for i in 1:2; end; end)]\nx = 1")
+        compareTokens(tokens, [
+            {
+                value: "A",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "let",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ":",
+                scopes: ["meta.array.julia", "keyword.operator.range.julia"]
+            },
+            {
+                value: "for",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " i ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "in",
+                scopes: ["meta.array.julia", "keyword.operator.relation.in.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ":",
+                scopes: ["meta.array.julia", "keyword.operator.range.julia"]
+            },
+            {
+                value: "2",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "x ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: []
+            },
+            {
+                value: "1",
+                scopes: ["constant.numeric.julia"]
+            },
+        ])
+    })
+    it("tokenizes a begin block in a comprehension", function () {
+        const tokens = tokenize(grammar, "[begin\n    f(i)\nend for i in v]")
+        compareTokens(tokens, [
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: "    ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "f",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "i",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "for",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " i ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "in",
+                scopes: ["meta.array.julia", "keyword.operator.relation.in.julia"]
+            },
+            {
+                value: " v",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes a begin block in a tuple in an array literal", function () {
+        const tokens = tokenize(grammar, "tests = [(\"case 1\", begin\n    x = 1\nend)]")
+        compareTokens(tokens, [
+            {
+                value: "tests ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "\"",
+                scopes: ["meta.array.julia", "string.quoted.double.julia", "punctuation.definition.string.begin.julia"]
+            },
+            {
+                value: "case 1",
+                scopes: ["meta.array.julia", "string.quoted.double.julia"]
+            },
+            {
+                value: "\"",
+                scopes: ["meta.array.julia", "string.quoted.double.julia", "punctuation.definition.string.end.julia"]
+            },
+            {
+                value: ",",
+                scopes: ["meta.array.julia", "punctuation.separator.comma.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: "    x ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "=",
+                scopes: ["meta.array.julia", "keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes a quoted begin block inside a typed array", function () {
+        const tokens = tokenize(grammar, "Expr[:(begin; 1; end)]")
+        compareTokens(tokens, [
+            {
+                value: "Expr",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: ":",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes begin indexing before a semicolon in a nested array", function () {
+        const tokens = tokenize(grammar, "A[[1 + begin; end]]")
+        compareTokens(tokens, [
+            {
+                value: "A",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia", "meta.array.julia"]
+            },
+            {
+                value: "+",
+                scopes: ["meta.array.julia", "meta.array.julia", "keyword.operator.arithmetic.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia", "meta.array.julia"]
+            },
+            {
+                value: "begin",
+                scopes: ["meta.array.julia", "meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia", "meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes a call to a function ending in ! inside an index", function () {
+        const tokens = tokenize(grammar, "A[do!(1), end]")
+        compareTokens(tokens, [
+            {
+                value: "A",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "do!",
+                scopes: ["meta.array.julia", "support.function.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: ",",
+                scopes: ["meta.array.julia", "punctuation.separator.comma.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes an if block after a range colon in index parentheses", function () {
+        const tokens = tokenize(grammar, "A[(1:if c; 2; else; 3; end)]")
+        compareTokens(tokens, [
+            {
+                value: "A",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ":",
+                scopes: ["meta.array.julia", "keyword.operator.range.julia"]
+            },
+            {
+                value: "if",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " c",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "2",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "else",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "3",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ";",
+                scopes: ["meta.array.julia", "punctuation.separator.semicolon.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "end",
+                scopes: ["meta.array.julia", "keyword.control.end.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+        ])
+    })
+    it("tokenizes code after an unfinished let block in index parentheses", function () {
+        const tokens = tokenize(grammar, "v = A[(let x = 1)]\nx = 1")
+        compareTokens(tokens, [
+            {
+                value: "v ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " A",
+                scopes: []
+            },
+            {
+                value: "[",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "(",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "let",
+                scopes: ["meta.array.julia", "keyword.control.julia"]
+            },
+            {
+                value: " x ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "=",
+                scopes: ["meta.array.julia", "keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: ["meta.array.julia"]
+            },
+            {
+                value: "1",
+                scopes: ["meta.array.julia", "constant.numeric.julia"]
+            },
+            {
+                value: ")",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "]",
+                scopes: ["meta.array.julia", "meta.bracket.julia"]
+            },
+            {
+                value: "x ",
+                scopes: []
+            },
+            {
+                value: "=",
+                scopes: ["keyword.operator.update.julia"]
+            },
+            {
+                value: " ",
+                scopes: []
+            },
+            {
+                value: "1",
+                scopes: ["constant.numeric.julia"]
+            },
+        ])
+    })
     it("tokenizes qualified names", function () {
         const tokens = tokenize(grammar, "Base.@time")
         compareTokens(tokens, [

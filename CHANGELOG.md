@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 ### Fixed
 - new Julia 1.10 keyword `public` is now parsed correctly([#271](https://github.com/JuliaEditorSupport/atom-language-julia/issues/271))
+- `begin` and `end` in parentheses or call arguments inside brackets are now tokenized as indices, as in `x[(begin + 1):(end - 1)]` and `x[min(end, 3)]` ([julia-vscode#4116](https://github.com/julia-vscode/julia-vscode/issues/4116))
+- the `end` of a block inside brackets is now tokenized as a keyword instead of an index, as in `Float64[let; rand(); end]` and `[begin ... end for i in v]` ([#140](https://github.com/JuliaEditorSupport/atom-language-julia/issues/140))
 
 ## [0.22.0] - 2021-11-07
 ### Fixed
