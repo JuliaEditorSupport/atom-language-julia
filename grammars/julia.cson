@@ -58,7 +58,29 @@ patterns: [
 ]
 repository:
   array:
+    comment: "`expr[...]` (an index, or a typed array such as `Float64[...]`) is where `begin` and `end` are the first and last index; in a bare `[...]` they are block keywords, as in Julia's parser."
     patterns: [
+      {
+        begin: '(?:(?<=[[:word:]⁺-ₜ′∇\\)\\]\\}"\'`\\p{L}\\p{N}\\p{Mn}\\p{Mc}\\p{Nd}\\p{No}\\p{Pc}])|(?<=[[:word:]\\p{L}\\p{N}]!))\\['
+        beginCaptures:
+          '0':
+            name: 'meta.bracket.julia'
+        end: "(\\])((?:\\.)?'*)"
+        endCaptures:
+          '1':
+            name: 'meta.bracket.julia'
+          '2':
+            name: 'keyword.operator.transpose.julia'
+        name: 'meta.array.julia'
+        patterns: [
+          {
+            include: '#index_block'
+          }
+          {
+            include: '#index_contents'
+          }
+        ]
+      }
       {
         begin: '\\['
         beginCaptures:
@@ -72,14 +94,6 @@ repository:
             name: 'keyword.operator.transpose.julia'
         name: 'meta.array.julia'
         patterns: [
-          {
-            match: '\\bbegin\\b'
-            name: 'constant.numeric.julia'
-          }
-          {
-            match: '\\bend\\b'
-            name: 'constant.numeric.julia'
-          }
           {
             include: '#self_no_for_block'
           }
@@ -943,5 +957,257 @@ repository:
       {
         match: ';'
         name: 'punctuation.separator.semicolon.julia'
+      }
+    ]
+  index_begin_end:
+    comment: 'Inside brackets `begin` and `end` are the first and last index, not block keywords.'
+    patterns: [
+      {
+        match: '\\bbegin\\b'
+        name: 'constant.numeric.julia'
+      }
+      {
+        match: '\\bend\\b'
+        name: 'constant.numeric.julia'
+      }
+    ]
+  index_contents:
+    comment: 'Same as #self_no_for_block, but nested parentheses, call arguments and array literals keep the index meaning of `begin` and `end`, so that `x[(begin + 1):(end - 1)]` and `x[min(end, 3)]` are indices too. Keep this up-to-date with #self_no_for_block!'
+    patterns: [
+      {
+        include: '#index_begin_end'
+      }
+      {
+        include: '#operator'
+      }
+      {
+        include: '#index_array'
+      }
+      {
+        include: '#string'
+      }
+      {
+        include: '#quote_parentheses'
+      }
+      {
+        include: '#index_parentheses'
+      }
+      {
+        include: '#bracket'
+      }
+      {
+        include: '#function_decl'
+      }
+      {
+        include: '#index_function_call'
+      }
+      {
+        include: '#keyword'
+      }
+      {
+        include: '#number'
+      }
+      {
+        include: '#comment'
+      }
+      {
+        include: '#type_decl'
+      }
+      {
+        include: '#symbol'
+      }
+      {
+        include: '#punctuation'
+      }
+    ]
+  index_parentheses:
+    comment: 'Same as #parentheses, but its contents are #index_contents. Keep this up-to-date with #parentheses!'
+    patterns: [
+      {
+        begin: '\\('
+        beginCaptures:
+          '0':
+            name: 'meta.bracket.julia'
+        end: "(\\))((?:\\.)?'*)"
+        endCaptures:
+          '1':
+            name: 'meta.bracket.julia'
+          '2':
+            name: 'keyword.operator.transpose.julia'
+        patterns: [
+          {
+            include: '#index_block'
+          }
+          {
+            include: '#index_contents'
+          }
+        ]
+      }
+    ]
+  index_function_call:
+    comment: 'Same as #function_call, but its arguments are #index_contents. Keep this up-to-date with #function_call!'
+    patterns: [
+      {
+        begin: '((?:[[:alpha:]_\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{So}←-⇿])(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿])*)({(?:[^{}]|{(?:[^{}]|{[^{}]*})*})*})?\\.?(\\()'
+        beginCaptures:
+          '1':
+            name: 'support.function.julia'
+          '2':
+            name: 'support.type.julia'
+          '3':
+            name: 'meta.bracket.julia'
+        end: "\\)(('|(\\.'))*\\.?')?"
+        endCaptures:
+          '0':
+            name: 'meta.bracket.julia'
+          '1':
+            name: 'keyword.operator.transposed-func.julia'
+        patterns: [
+          {
+            include: '#index_block'
+          }
+          {
+            include: '#index_contents'
+          }
+        ]
+      }
+    ]
+  index_array:
+    comment: 'Same as the `expr[...]` case of #array, for an array literal inside an index, as in `df[[1; 2; end:-1:3], :]`: it keeps the index meaning of `begin` and `end`. Keep this up-to-date with #array!'
+    patterns: [
+      {
+        begin: '\\['
+        beginCaptures:
+          '0':
+            name: 'meta.bracket.julia'
+        end: "(\\])((?:\\.)?'*)"
+        endCaptures:
+          '1':
+            name: 'meta.bracket.julia'
+          '2':
+            name: 'keyword.operator.transpose.julia'
+        name: 'meta.array.julia'
+        patterns: [
+          {
+            include: '#index_block'
+          }
+          {
+            include: '#index_contents'
+          }
+        ]
+      }
+    ]
+  quote_parentheses:
+    comment: 'Same as #parentheses, for a quoted expression inside an index, as in `Expr[:(begin; 1; end)]`: inside it `begin` and `end` are block keywords again. Keep this up-to-date with #parentheses!'
+    patterns: [
+      {
+        begin: '(?<![[:word:]⁺-ₜ!′∇\\)\\]\\}]):(\\()'
+        beginCaptures:
+          '1':
+            name: 'meta.bracket.julia'
+        end: "(\\))((?:\\.)?'*)"
+        endCaptures:
+          '1':
+            name: 'meta.bracket.julia'
+          '2':
+            name: 'keyword.operator.transpose.julia'
+        patterns: [
+          {
+            include: '#self_no_for_block'
+          }
+        ]
+      }
+    ]
+  index_block:
+    comment: "A block inside an index, as in `Float64[let; rand(); end]`: inside it `begin` and `end` are block keywords again, and the block ends at its own `end`. In an index `begin` never opens a block. Every block also ends at a closing bracket it did not open: a comprehension's `if` and `for` have no `end`, and while a block is being typed its `end` is not there yet."
+    patterns: [
+      {
+        begin: '\\b(?<![_\\.])(if|for)\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿]))'
+        beginCaptures:
+          '1':
+            name: 'keyword.control.julia'
+        end: '(\\b(?<![_\\.])end\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿])))|(?=[\\]\\)])'
+        endCaptures:
+          '1':
+            name: 'keyword.control.end.julia'
+        patterns: [
+          {
+            include: '#block_nested'
+          }
+          {
+            include: '#self_no_for_block'
+          }
+        ]
+      }
+      {
+        begin: '\\b(?<![_\\.])(?:(function|macro)(?:\\s+(?:(?:[[:alpha:]_\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{So}←-⇿])(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿])*(\\.))?((?:[[:alpha:]_\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{So}←-⇿])(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿])*)({(?:[^{}]|{(?:[^{}]|{[^{}]*})*})*})?|\\s*)(?=\\()|(function|macro|mutable\\s+struct|struct|quote|abstract\\s+type|primitive\\s+type|typegroup|module|baremodule)\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿]))|(let|try|while|do)\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿])))'
+        beginCaptures:
+          '1':
+            name: 'keyword.other.julia'
+          '2':
+            name: 'keyword.operator.dots.julia'
+          '3':
+            name: 'entity.name.function.julia'
+          '4':
+            name: 'support.type.julia'
+          '5':
+            name: 'keyword.other.julia'
+          '6':
+            name: 'keyword.control.julia'
+        end: '(\\b(?<![_\\.])end\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿])))|(?=[\\]\\)])'
+        endCaptures:
+          '1':
+            name: 'keyword.control.end.julia'
+        patterns: [
+          {
+            include: '#block_nested'
+          }
+          {
+            include: '#self_no_for_block'
+          }
+        ]
+      }
+    ]
+  block_nested:
+    comment: 'Blocks nested inside #index_block, so that each `end` closes the block it belongs to. Here `begin` opens a block too.'
+    patterns: [
+      {
+        begin: '\\b(?<![_\\.])(if|for)\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿]))'
+        beginCaptures:
+          '1':
+            name: 'keyword.control.julia'
+        end: '(\\b(?<![_\\.])end\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿])))|(?=[\\]\\)])'
+        endCaptures:
+          '1':
+            name: 'keyword.control.end.julia'
+        patterns: [
+          {
+            include: '#block_nested'
+          }
+          {
+            include: '#self_no_for_block'
+          }
+        ]
+      }
+      {
+        begin: '\\b(?<![_\\.])(begin)\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿]))'
+        beginCaptures:
+          '1':
+            name: 'keyword.control.julia'
+        end: '(\\b(?<![_\\.])end\\b(?!(?:[[:word:]_!\\p{Lu}\\p{Ll}\\p{Lt}\\p{Lm}\\p{Lo}\\p{Nl}\\p{Sc}⅀-⅄∿⊾⊿⊤⊥∂∅-∇∎∏∐∑∞∟∫-∳⋀-⋃◸-◿♯⟘⟙⟀⟁⦰-⦴⨀-⨆⨉-⨖⨛⨜𝛁𝛛𝛻𝜕𝜵𝝏𝝯𝞉𝞩𝟃ⁱ-⁾₁-₎∠-∢⦛-⦯℘℮゛-゜𝟎-𝟡]|[^\\P{Mn}\u0001-¡]|[^\\P{Mc}\u0001-¡]|[^\\P{Nd}\u0001-¡]|[^\\P{Pc}\u0001-¡]|[^\\P{Sk}\u0001-¡]|[^\\P{Me}\u0001-¡]|[^\\P{No}\u0001-¡]|[′-‷⁗]|[^\\P{So}←-⇿])))|(?=[\\]\\)])'
+        endCaptures:
+          '1':
+            name: 'keyword.control.end.julia'
+        patterns: [
+          {
+            include: '#block_nested'
+          }
+          {
+            include: '#self_no_for_block'
+          }
+        ]
+      }
+      {
+        include: '#index_block'
       }
     ]
